@@ -12,7 +12,6 @@ export async function callErrorMessages(q){
         );
     }
 
-    console.log(result, ' the result for calling the sysErrorMessages tool');
 
     return result.content
                 .filter(item => item.type === 'text')

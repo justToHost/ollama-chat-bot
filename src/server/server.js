@@ -1,7 +1,7 @@
 
 import express from "express"
 import dotenv from "dotenv"
-import db from "./DB/seed.js"
+import db, { messages } from "./DB/seed.js"
 import { __dirname } from "./relativePath.js"
 import tasnifJson, { locationJson } from "./utils/readExcel.js"
 import findBestMatch from "./utils/bestAnswer.js";
@@ -108,28 +108,27 @@ app.post('/api/submitQuestion', async(req,res)=>{
 
       // generate ai response
       // now instead of the direct response from ai , we need to get the exact response from mcp server
-      const sysContent = `
-      You are a TPMS expert for the Ministry of Finance.
-      INSTRUCTIONS:
-      ANSWER STRICTLY BASED ON THESE INFORMATIONS WITH NO SELF INFO in ${selectedLang} language.
+      const systemPrompt = `
+      You are a TPMS support assistant for the Ministry of Finance.
+      Respond in ${selectedLang}.
 
-      PREVOUS CHAT HISTORY: ${safe(sources.conversation)}
-      THEN
-      Use the available tools to retrieve TPMS information.
-      Do not invent system information.
-      But before checking the tools if user asked for information about prevous chats like eg : "could you translat this " or "could you simply this "
-      this here might refer to the prevous response which is the latest in the database ${sources.conversation}
-      If the tools cannot find the answer, say so clearly.
-    `
+      For factual questions about TPMS, use the available TPMS tools or supplied
+      TPMS information. Do not invent facts. If the information cannot be found,
+      say so clearly.
+
+      For requests to translate, simplify, summarize, or rephrase something already
+      said in this conversation, use the relevant conversation message directly.
+      Do not call TPMS tools unless the request also needs new TPMS facts.
+      `;
 
       const currentModel = process.env.OPENROUTER_MODEL
-      const aiResponse = await getAiResult(currentModel,  question, sysContent, "user", "system")
+      const aiResponse = await getAiResult(currentModel,  question, systemPrompt, sources.conversation, "user", "system")
 
-     console.log('AI RESPONSE IN THE SERVER.JS ', aiResponse)
-
+      isExistingConversation = conversation_id
+      
       // saving question and ai response message on DB after the responses is successful
       createMessage(conversation_id, 'user', question) 
-      createMessage(conversation_id, 'AI', aiResponse)
+      createMessage(conversation_id, 'assistant', aiResponse)
 
       return res.json({
           success : true,

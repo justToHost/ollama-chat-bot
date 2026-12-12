@@ -14,7 +14,6 @@ export async function callChosenToolData(name, args){
         );
   }
 
-  console.error('DYNAMIC DATA TOOLS CALLED FINISHED ...', result.content)
   return result.content
                 .filter(item => item.type === 'text')
                 .map(item => item.text)

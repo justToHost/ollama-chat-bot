@@ -17,6 +17,5 @@ export async function callSystemGeneralInfo(q){
         )
     }
 
-    console.error(result.content, ' the returned content')
     return result.content
 }
