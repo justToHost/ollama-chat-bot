@@ -1,11 +1,8 @@
 
 import db from "../DB/seed.js"
 
-export const createNewConversation = (title, conversationId)=>{
+export const createNewConversation = (title)=>{
 
-  // check if the conversation already exists
-  db.prepare('SELECT id from conversations where id = ')
-  if(conversationId)
  try{
    db.prepare('BEGIN').run()
 

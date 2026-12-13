@@ -11,7 +11,7 @@ import { openrouter } from "./openRouterConfig.js";
    // getting the selected tool by ai
    const aiSelectedToolDefinition = await useAiWith(model, sysRole, sysContent, conversations, true, userRole, userContent)
 
-   console.error(aiSelectedToolDefinition, ' AI RESULT AFTER CHOOSING TOOLS AND CONVERSATION ')
+  //  if(aiSelectedToolDefinition.choices[0].)
 
 //  getting choosen tools definitions
  const {name, toolArgs} =  await orchestrateToolExecution(aiSelectedToolDefinition)
@@ -51,7 +51,6 @@ const friendlyTextResponse = await useAiWith(model, sysRole, sysContent = "turn 
 
   function getAiMessages(userRole = "", userContent = "",  sysRole, sysContent, conversations = []){
 
-    console.error('converstions in AI MESSAGE FUNCTION ', conversations)
    const history = Array.isArray(conversations) ? conversations : []
    const messages = [
   {
@@ -66,6 +65,8 @@ const friendlyTextResponse = await useAiWith(model, sysRole, sysContent = "turn 
 ];
 return messages
 }
+
+// useAiWith(model, message, aiToolDefinitions)
 
 async function useAiWith(model, sysRole, sysContent, conversations, toolsEnable = true,userRole = "", userContent = ""){
 

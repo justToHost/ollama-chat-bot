@@ -124,7 +124,11 @@ app.post('/api/submitQuestion', async(req,res)=>{
       const currentModel = process.env.OPENROUTER_MODEL
       const aiResponse = await getAiResult(currentModel,  question, systemPrompt, sources.conversation, "user", "system")
 
-      isExistingConversation = conversation_id
+      // check if the conversation already exists
+      const existingConversation = db.prepare('SELECT id from conversations where id = ?').get(conversation_id)
+      if(!existingConversation || existingConversation === undefined){
+        createNewConversation(conversation_id)
+      }
       
       // saving question and ai response message on DB after the responses is successful
       createMessage(conversation_id, 'user', question) 

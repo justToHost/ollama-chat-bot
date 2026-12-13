@@ -32,8 +32,8 @@ const faqs = db.prepare(
 const hisMessagesLenth = 
 db.prepare('SELECT COUNT(*) as mess FROM messages').all();
 
-  db.prepare(
-    'DELETE FROM conversations').run();
+//   db.prepare(
+//     'DELETE FROM conversations').run();
 
     //  db.prepare(
     // 'DELETE FROM messages').run();

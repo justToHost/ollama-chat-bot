@@ -14,7 +14,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    open: true,  // Auto-open browser
+    // open: true,  // Auto-open browser
     host: true,
     proxy: {
       '/api': {
