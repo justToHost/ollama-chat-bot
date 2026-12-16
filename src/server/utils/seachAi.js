@@ -3,32 +3,50 @@ import { tools } from "../mcp/client/mcp-client.js";
 import { openrouter } from "./openRouterConfig.js";
 
 
- export const getAiResult = async(model,  userContent, sysContent, conversations, userRole = "user", sysRole = "system")=> {
+ export const getAiResult = async(userContent, conversations, selectedLang)=> {
+   const toolSystemPrompt = `
+   You are a TPMS support assistant for the Ministry of Finance.
+   Respond in ${selectedLang}.
 
+   For factual questions about TPMS, use the available TPMS tools or supplied
+   TPMS information. Do not invent facts. If the information cannot be found,
+   say so clearly.
 
-  console.error(sysContent, 'SYSTEM CONTENT')
-   
+   For requests to translate, simplify, summarize, or rephrase something already
+   said in this conversation, use the relevant conversation message directly.
+   Do not call TPMS tools unless the request also needs new TPMS facts.
+   `;
+
+   const aiMessages = getAiMessages(userContent, conversations, selectedLang, toolSystemPrompt);
+
    // getting the selected tool by ai
-   const aiSelectedToolDefinition = await useAiWith(model, sysRole, sysContent, conversations, true, userRole, userContent)
+   const {choosenToolsMessage} = await useAiWith(aiMessages, tools, true)
 
-  //  if(aiSelectedToolDefinition.choices[0].)
+   if (choosenToolsMessage.toolCalls.length === 0) {
+     return choosenToolsMessage.content ?? "";
+   }
 
-//  getting choosen tools definitions
- const {name, toolArgs} =  await orchestrateToolExecution(aiSelectedToolDefinition)
- 
+   const {name, toolArgs} =  await orchestrateToolExecution(choosenToolsMessage.toolCalls)
+
 //  calling chosen tools by mcp client
 const choosenToolsContentsJson =  await callChosenToolData(name, toolArgs)
 
-// getting the friendly response from ai by providing the answer tool in json // choosenToolResponse 
-const friendlyTextResponse = await useAiWith(model, sysRole, sysContent = "turn this into plain brief and readable text", conversations, false, userRole, choosenToolsContentsJson)
+// getting the friendly response from ai by providing the answer tool in json // choosenToolResponse
+//
+const noToolPrompt = "turn this into plain brief and readable text"
+   const noToolAiMessages = [...aiMessages, { role: "system", content: noToolPrompt }, { role: "user", content: choosenToolsContentsJson }]
 
-  return friendlyTextResponse.choices[0].message.content
+   console.error(noToolAiMessages, ' NO TOOL AI MESSAGES')
+
+const friendlyTextResponse = await useAiWith(noToolAiMessages, [], false)
+
+
+return friendlyTextResponse.choosenToolsMessage.content
 }
 
+async function orchestrateToolExecution(choosenTools){
 
-  async function orchestrateToolExecution(stream){
-    const choosenTools = stream.choices[0]?.message.toolCalls
-
+    console.error('in orchestration function, choosen tools ', choosenTools)
   if(choosenTools?.length > 0){
     for(const tool of choosenTools){
        const {name, arguments : args} = tool.function;
@@ -49,39 +67,41 @@ const friendlyTextResponse = await useAiWith(model, sysRole, sysContent = "turn 
 
   }
 
-  function getAiMessages(userRole = "", userContent = "",  sysRole, sysContent, conversations = []){
+  function getAiMessages(userContent = "", conversations = [], selectedLang, sysPrompt){
 
-   const history = Array.isArray(conversations) ? conversations : []
-   const messages = [
-  {
-    role : sysRole,
-    content : sysContent
-  },
-    ...history,
-  {
-    role: userRole,
-    content : userContent
-  }
-];
+
+    const history = Array.isArray(conversations) ? conversations : []
+    const messages = [
+      {
+        role : "system",
+        content : sysPrompt
+      },
+      ...history,
+      {
+        role: "user",
+        content : userContent
+      }
+    ];
+
 return messages
 }
 
-// useAiWith(model, message, aiToolDefinitions)
 
-async function useAiWith(model, sysRole, sysContent, conversations, toolsEnable = true,userRole = "", userContent = ""){
-
-const aiMessages = getAiMessages(userRole, userContent, sysRole, sysContent, conversations);
+async function useAiWith(messages, tools, toolsEnabled){
+  const model = process.env.OPENROUTER_MODEL
 
 const chatRequest = {
     model,
-    messages : aiMessages,
+    messages : messages,
     stream: false,
-    toolChoice : "auto", 
-}
+    toolChoice : "auto",
+  }
 
-if(toolsEnable){
-    chatRequest.tools  =  tools
-}
-
-return await openrouter.chat.send({chatRequest});
+  if (toolsEnabled) {
+    chatRequest.tools = tools
+  }
+  const result = await openrouter.chat.send({ chatRequest });
+  const choosenToolsMessage = result.choices[0]?.message
+  // return console.error("choosen tools", choosenTools);
+  return {choosenToolsMessage}
 }

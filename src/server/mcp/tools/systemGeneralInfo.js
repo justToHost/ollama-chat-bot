@@ -3,9 +3,9 @@ import { closestAnswersForsystemGeneralInfo } from "../../utils/systemInfoAnswer
 
 
 export async function registerGeneralSystemInfo(server){
-  
+
     server.registerTool("search_system_general_info", {
-        title : "system info", 
+        title : "system info",
         description: `
             Search the TPMS knowledge base for system information.
             Supports Dari and English queries.
@@ -14,16 +14,15 @@ export async function registerGeneralSystemInfo(server){
            q: z.string().min(2).describe(
                 "The question or keywords to search for in the knowledge base"
             )
-        }), 
+        }),
     }, async ({q})=>{
         const result = closestAnswersForsystemGeneralInfo(q)
 
-        console.error(result, ' results before reaching the mcp for general info')
         return {
             content : [
                 {
-                    type : "text", 
-                    text: JSON.stringify(result, null, 2) 
+                    type : "text",
+                    text: JSON.stringify(result, null, 2)
                 }
             ]
         }
