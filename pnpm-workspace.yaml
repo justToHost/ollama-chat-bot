@@ -1,0 +1,9 @@
+allowBuilds:
+  '@modelcontextprotocol/inspector': true
+  '@openrouter/sdk': true
+  better-sqlite3: true
+  electron: false
+  esbuild: false
+  protobufjs: false
+  sharp: false
+  tesseract.js: true

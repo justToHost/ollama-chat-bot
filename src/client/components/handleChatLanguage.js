@@ -2,19 +2,23 @@
 
 const handleChatLanguage = () => {
      const langEl = document.querySelector('#lang')
+   console.log(langEl.value, ' LANG ELEMENT')
 
+     
 //   langEl.addEventListener('change', (e)=>{
     const selectedLang = langEl.value
 
-    if(selectedLang.toLowerCase() === 'english'){
+    if(selectedLang.toLowerCase() === 'en'){
         return 'english'
-    }else if(selectedLang.toLowerCase() === 'pashto'){
+    }else if(selectedLang.toLowerCase() === 'ps'){
         return 'pashto'
     }else{
-        return 'dari'
+        return 'prs'
     }
 //   })
 
 }
+
+
 
 export default handleChatLanguage

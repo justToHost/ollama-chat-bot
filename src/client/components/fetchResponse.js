@@ -11,20 +11,17 @@ const baseUrl = getBaseUrl()
 const fetchResponse = async(userQuestion) => {
 const submitBtn = document.querySelector('.submit-question-btn')
 const submitHandler = new handleSubmitBtn(submitBtn)
+const cl = handleChatLanguage()
 
+createMessageLoading()
 
-   const cl = handleChatLanguage()
-   console.log(handleChatLanguage, cl, 'chat lang')
-   createMessageLoading()
 const questionData = {question : userQuestion, selectedLang : cl}
 const conversationId = localStorage.getItem('conversationId')
 
 // disabling the submit button to avoid multiple submits    
   submitHandler.disable()
-  const response = 
-  await axios.post(`${baseUrl}/api/submitQuestion?conversation_id=${conversationId}`, {questionData})
-
-   console.log(response, 'response')
+  
+  const response = await handleFetchResponse(conversationId, questionData)
 
   if(response.status === 200 && response.data.success){
    
@@ -33,17 +30,35 @@ const conversationId = localStorage.getItem('conversationId')
     document.querySelector('.thinking').remove()
     const text = response.data.answer
    
-    console.log('text answer from server ', text)
 
+    // each message is ganna be saved in its actual sent language
     const lang = response.data.lang
+    
+    // saving the conversation id for tracking the next conversatoin
     const newConv_id = response.data.conversationId
-
     localStorage.setItem('conversationId', newConv_id)
-
-    console.log('new conversation id', newConv_id)
+    
     sendAndDisplayMessage(text,'systemMsg', lang)
     
+    
   }
+}
+
+async function handleFetchResponse(conversationId, questionData){
+  
+
+  try {
+    const response = 
+     await axios.post(`${baseUrl}/api/submitQuestion?conversation_id=${conversationId}`, {questionData})
+
+     return response
+    } catch (error) {
+      const errormsg = error.response.data.error
+
+    alert('Server Error : ' + errormsg)
+    console.log(error.response, ' Error fetching the ai response')
+  }
+
 }
 
 

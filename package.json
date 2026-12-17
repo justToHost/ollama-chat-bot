@@ -8,7 +8,8 @@
     "dev:server": "nodemon src/server/server.js",
     "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
     "build": "vite build --config src/client/vite.config.js",
-    "preview": "vite preview --config src/client/vite.config.js"
+    "preview": "vite preview --config src/client/vite.config.js", 
+    "dev:inspect": "set \"DANGEROUSLY_OMIT_AUTH=true\" && npx @modelcontextprotocol/inspector node src/server/mcp/server/index.js"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",
@@ -19,7 +20,11 @@
   },
   "dependencies": {
     "@huggingface/inference": "^4.13.3",
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/inspector": "^2.18.0",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@netlify/functions": "^5.1.2",
+    "@openrouter/sdk": "^1.5.139",
     "@xenova/transformers": "^2.17.2",
     "axios": "^1.13.2",
     "better-sqlite3": "^12.5.0",
@@ -40,6 +45,7 @@
     "socket.io-client": "^4.8.3",
     "tesseract.js": "^6.0.1",
     "tesseract.js-core": "^6.0.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "zod": "^4.6.7"
   }
 }

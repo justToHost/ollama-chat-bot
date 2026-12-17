@@ -2,6 +2,7 @@
 import db from "../DB/seed.js"
 
 export const createNewConversation = (title)=>{
+
  try{
    db.prepare('BEGIN').run()
 

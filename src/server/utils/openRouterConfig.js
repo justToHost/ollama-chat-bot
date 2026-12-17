@@ -1,11 +1,9 @@
 
-import OpenAI from "openai";
+import { OpenRouter } from '@openrouter/sdk'
 import { configDotenv } from "dotenv";
 
 configDotenv()
-
-
-export const client = new OpenAI({
-    apiKey: process.env.OPEN_ROUTER_API,
-    baseURL: 'https://openrouter.ai/api/v1' || "https://api.groq.com/openai/v1"
+console.log(process.env.OPENROUTER_API_KEY, ' .env processes')
+export const openrouter = new OpenRouter({
+  apiKey: process.env.OPENROUTER_API_KEY,
 });

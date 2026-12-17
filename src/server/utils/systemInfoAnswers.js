@@ -1,11 +1,10 @@
 
-import { systemInfo } from "../systemInfo.js";
+import { systemGeneralInfo } from "../systemInfo.js";
 
-
-export const closestAnswersForSystemInfo = (question)=>{
+export const closestAnswersForsystemGeneralInfo = (question)=>{
   const questionWords =  question.toLowerCase().split(' ')
 
- return systemInfo.filter(info => {
+ const results =  systemGeneralInfo.filter(info => {
   const searchTerms = question.toLowerCase().split(' ');
   
   return info.key_points.some(point => {
@@ -17,4 +16,10 @@ export const closestAnswersForSystemInfo = (question)=>{
     );
   });
 }).slice(0,3)
+
+  if(results.length > 0){
+    return results
+  }
+
+  return systemGeneralInfo
 }

@@ -77,7 +77,6 @@ handleVoiceRecord()
 handleNewConversation(
 document.querySelector('.new')
 )
- console.log(handleChatLanguage())
 
 
 handleSendIconToggle(

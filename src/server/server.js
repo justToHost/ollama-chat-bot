@@ -1,22 +1,22 @@
 
 import express from "express"
 import dotenv from "dotenv"
-import db from "./DB/seed.js"
+import db, { messages } from "./DB/seed.js"
 import { __dirname } from "./relativePath.js"
 import tasnifJson, { locationJson } from "./utils/readExcel.js"
-import findBestMatch from "./utils/bestAnswer.js";
 import cors from "cors"
 import { createWorker } from "tesseract.js";
 import { currentChatHistory } from "./utils/currentChats.js";
-import { closestAnswersForSystemInfo } from "./utils/systemInfoAnswers.js";
-import { generateAiResponse } from "./utils/generateResponseContent.js";
 import { createMessage } from "./utils/createNewMessage.js";
-import { searchKnowledgeBase } from "./utils/searchKnowledgeBase.js";
 import { createNewConversation } from "./utils/newConversation.js";
 import { getDetailedDataForQuestion } from "./utils/detailedData.js";
 import {Server} from "socket.io";
 import http from "http";
-
+import { callErrorMessages } from "./mcp/client/calledTools/callErrorMessages.js"
+import { callSystemGeneralInfo } from "./mcp/client/calledTools/callSystemGeneralInfo.js"
+import { getAiResult } from "./utils/seachAi.js"
+import { safe } from "./utils/generateResponseContent.js"
+import getTasneefCodes from "./utils/getTasnifCode.js"
 // routes
 
 dotenv.config()
@@ -25,10 +25,10 @@ const app = express()
  const serverPORT = process.env.PORT || 3000
  const clientPORT = '5173'
 
- const CLIENT_URL = process.env.VERCEL_URL 
+ const CLIENT_URL = process.env.VERCEL_URL
  || `http://localhost:${clientPORT}`
 
- const SERVER_URL = process.env.RENDER_URL 
+ const SERVER_URL = process.env.RENDER_URL
  || `http://localhost:${serverPORT}`
 
 const server = http.createServer(app)
@@ -64,9 +64,9 @@ app.use(cors({
 
 io.on('connection', (socket)=>{
   console.log('a user connected via web socket:', socket.id)
-  
+
   const socketPing = setInterval(()=>{
-    socket.emit('ping', 
+    socket.emit('ping',
       {message : 'pong from server',
         uptime : process.uptime()
       })
@@ -74,67 +74,63 @@ io.on('connection', (socket)=>{
 
   socket.on('disconnect', ()=>{
     console.log('user disconnected:', socket.id)
-  })  
+  })
 
  })
 
 app.use(express.json())
 app.use(express.urlencoded({extended : true}))
 
-
 app.get('/', (req,res)=>{
   res.send('hello from server')
 })
 
 app.post('/api/submitQuestion', async(req,res)=>{
-let cleanAnswer;
     const {question} = req.body.questionData
     const {selectedLang} = req.body.questionData
     let conversation_id = parseInt(req.query.conversation_id)
-     
-    const codes = [...tasnifJson, ...locationJson]
 
-    createMessage(conversation_id, 'user', question)    
-      
-    //  const tasnifCodes = findBestMatch(question, tasnifJson)
-     const paymentCodes = findBestMatch(question, codes)
+     console.log(selectedLang, ' SELECTED LANGUAGE ');
 
-  const sources = {
-    relevantInfo: searchKnowledgeBase(question),  // Array of error objects
-    systemInfoAnswers: closestAnswersForSystemInfo(question),  // Array of system process objects  
-    possibleCodeAnswer :  paymentCodes,
-    conversation : currentChatHistory(conversation_id), 
-    knowledgeBase : await getDetailedDataForQuestion()
-  };
+    try {
 
-      const aiResponse = 
-      await generateAiResponse(question,selectedLang,
-        sources.relevantInfo,
-        sources.systemInfoAnswers, 
-        sources.possibleCodeAnswer,
-      sources.conversation)
+      // define the sources
+      const sources = {
+        systemInfoAnswers : await callSystemGeneralInfo(question),
+        errorMessages : await callErrorMessages(question), // giving the mcp's result to AI
+        conversation : currentChatHistory(conversation_id),
+        locationJson,
+        tasnifJson,
+        knowledgeBase : await getDetailedDataForQuestion()
+      };
 
-// 
-     cleanAnswer = aiResponse
-    // return console.log(cleanAnswer, ' the')
-      createMessage(conversation_id, 'AI', cleanAnswer)
-     console.log('ai answer = ', cleanAnswer)
+      // Generate AI response
+      const aiResponse = await getAiResult(question, sources.conversation, selectedLang)
 
-     if(cleanAnswer === null || cleanAnswer === undefined){
-         cleanAnswer = await generateAiResponse(question,selectedLang,
-          sources.relevantInfo,
-          sources.systemInfoAnswers, 
-          sources.possibleCodeAnswer,
-          sources.conversation)
-     }
+      // check if the conversation already exists
+      const existingConversation = db.prepare('SELECT id from conversations where id = ?').get(conversation_id)
+      if(!existingConversation || existingConversation === undefined){
+        createNewConversation(conversation_id)
+      }
 
-    return res.json({
-        success : true,
-        answer :  cleanAnswer,
-        lang : selectedLang,
-        conversationId : conversation_id
-    })
-  
+      // saving question and ai response message on DB after the responses is successful
+      createMessage(conversation_id, 'user', question)
+      createMessage(conversation_id, 'assistant', aiResponse)
+
+      return res.json({
+          success : true,
+          answer :  aiResponse,
+          lang : selectedLang,
+          conversationId : conversation_id
+      })
+
+    } catch (error) {
+
+        return res.status(500).json({
+          success : false,
+          error : "Failure getting Ai response  : \n " + error.message  + "\n" + error.stack
+        })
+    }
 })
 
 // new conversation
@@ -158,14 +154,14 @@ console.log('comming file')
 
     const worker = await createWorker('eng+fas+ara');
 
-  
+
   // Optimize for mixed RTL/LTR text
   await worker.setParameters({
     tessedit_pageseg_mode: '3', // Auto page segmentation
     preserve_interword_spaces: '1',
     tessedit_ocr_engine_mode: '3', // Default OCR engine
   });
-  
+
   // THE BELOW TAKES THE text OUT OF response.data object
   const { data: { text } } = await worker.recognize(file);
   await worker.terminate();
@@ -191,7 +187,7 @@ app.get('/api/conversation/:id/messages', async(req,res)=>{
 
    if(!existingConversation) return console.log('existing conversation not found')
 
-    const messages = 
+    const messages =
     db.prepare('SELECT * FROM messages WHERE conversation_id = ?').all(conversationId)
 
     if(!messages) console.log('no message found')

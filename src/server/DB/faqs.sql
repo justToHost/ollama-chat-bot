@@ -2,15 +2,15 @@
 -- DROP TABLE IF EXISTS faq_questions;
 
 -- Create faq_questions table with AUTOINCREMENT
--- CREATE TABLE faq_questions (
---     id INTEGER PRIMARY KEY AUTOINCREMENT,
---     question_dari TEXT NOT NULL,
---     question_english TEXT NOT NULL,
---     answer TEXT NOT NULL,
---     category TEXT NOT NULL,
---     tags TEXT NOT NULL,
---     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
--- );
+CREATE TABLE IF NOT EXISTS faq_questions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_dari TEXT NOT NULL,
+    question_english TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    category TEXT NOT NULL,
+    tags TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
 -- DELETE FROM faq_questions;
 
@@ -22,7 +22,7 @@
 --     category, 
 --     tags) 
 --     VALUES
--- ('معاش ایجاد شده از حالت اپروف به ایجاد نمی آید؟', 'Why does salary not return from approved to created state?', 'الف: حذف ام 41 و ام 16 باید حذف باشند بعدا کوشش شود.', 'salary', '["معاش", "ام41", "ام16", "حذف", "ماش"]'),
+-- ('معاش ایجاد شده از حالت اپروف به ایجاد نمی آید؟', 'Why does salary not return from approved to created state?', 'الف: حذف ام 41 و ام 16 باید حذف باشند بعدا کوشش شود.', 'salary', '["معاش", "ام41", "ام16", "حذف", "معاش"]'),
 -- ('در استحقاق (ام 41) تغیرات نمی آید؟', 'Why are changes not reflected in M41 entitlements?', 'الف: اگر قبلا استحقاق ترتیب شده باشد و بعدا تصحیح گردد معاش باید دوباره ایجاد و قبل از تایید دوباره معاش باید تازه سازی شود.', 'm41', '["ام41", "استحقاق", "تغییرات", "تازه‌سازی"]'),
 -- ('چرا باقیات کسرات حذف نمیشود؟', 'Why can''t remaining deductions be deleted?', 'الف: بعد از حذف هر نوع امیتاز صحفه را تازه سازی کرده و دوباره چک کنید.', 'deductions', '["باقیات", "کسرات", "حذف", "تازه‌سازی"]'),
 -- ('م16 تهیه شده دوباره حذف نمیشود؟', 'Why can''t a prepared M16 report be deleted?', 'الف: اگر صلاحیت حذف را دارید مطمین شوید ام 16 را به خزاین ارسال نکرده اید چون بعد از ارسال راپور به خزاین هر نو برگشت ممنوع است.', 'm16', '["ام16", "حذف", "خزاین", "ارسال"]'),

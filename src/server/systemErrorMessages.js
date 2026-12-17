@@ -1,4 +1,4 @@
-const paymentSystemTrainingData = [
+const systemErrorMessages = [
   // ========== FAQ ENTRIES (1-43) ==========
   {
     "type": "faq",
@@ -84,7 +84,7 @@ const paymentSystemTrainingData = [
     "type": "faq",
     "id": 6,
     "question_dari": "معاش ایجاد شده حذف نمیشود؟",
-    "question_english": "Why can't created salary be deleted?",
+    "question_english": "Why can't created-salary be deleted?",
     "answer": "مطمین بسازید که معاش منظور نگردیده است. ب: صحفه را تازه سازی کرده تا عمل اجرا گردد. اقدام: معاش را در حالت ایجاد در بیاورید و بعد کوشش کنید.",
     "category": "salary",
     "tags": ["معاش", "حذف", "منظور", "تازه‌سازی"],
@@ -1171,4 +1171,4 @@ const paymentSystemTrainingData = [
 }
 ];
 
-export default paymentSystemTrainingData;
+export default systemErrorMessages;

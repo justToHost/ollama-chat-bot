@@ -15,7 +15,7 @@ const faq_sql =
 fileSys.readFileSync(path.join(__dirname, 'faqs.sql'), 'utf-8')
 db.exec(faq_sql)
 
-const messages = 
+export const messages = 
 fileSys.readFileSync(path.join(__dirname, 'messageHistory.sql'), 'utf-8')
 db.exec(messages)
 
@@ -35,8 +35,8 @@ db.prepare('SELECT COUNT(*) as mess FROM messages').all();
 //   db.prepare(
 //     'DELETE FROM conversations').run();
 
-//      db.prepare(
-//     'DELETE FROM messages').run();
+    //  db.prepare(
+    // 'DELETE FROM messages').run();
 
 const conversationsCount = db.prepare(
     'SELECT COUNT(*) as conv FROM conversations').all();
