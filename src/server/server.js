@@ -4,7 +4,6 @@ import dotenv from "dotenv"
 import db, { messages } from "./DB/seed.js"
 import { __dirname } from "./relativePath.js"
 import tasnifJson, { locationJson } from "./utils/readExcel.js"
-import findBestMatch from "./utils/bestAnswer.js";
 import cors from "cors"
 import { createWorker } from "tesseract.js";
 import { currentChatHistory } from "./utils/currentChats.js";
@@ -17,7 +16,7 @@ import { callErrorMessages } from "./mcp/client/calledTools/callErrorMessages.js
 import { callSystemGeneralInfo } from "./mcp/client/calledTools/callSystemGeneralInfo.js"
 import { getAiResult } from "./utils/seachAi.js"
 import { safe } from "./utils/generateResponseContent.js"
-
+import getTasneefCodes from "./utils/getTasnifCode.js"
 // routes
 
 dotenv.config()
@@ -81,7 +80,6 @@ io.on('connection', (socket)=>{
 
 app.use(express.json())
 app.use(express.urlencoded({extended : true}))
-
 
 app.get('/', (req,res)=>{
   res.send('hello from server')

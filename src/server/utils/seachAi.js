@@ -22,7 +22,7 @@ import { openrouter } from "./openRouterConfig.js";
    // getting the selected tool by ai
    const {choosenToolsMessage} = await useAiWith(aiMessages, tools, true)
 
-   if (choosenToolsMessage.toolCalls.length === 0) {
+   if (!choosenToolsMessage.toolCalls || choosenToolsMessage.toolCalls.length === 0 ) {
      return choosenToolsMessage.content ?? "";
    }
 

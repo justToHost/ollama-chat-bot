@@ -20,7 +20,6 @@ await client.connect(transport);
           name: tool.name,
           description: tool.description,
           parameters: tool.inputSchema,
-          
         }
       };
     });

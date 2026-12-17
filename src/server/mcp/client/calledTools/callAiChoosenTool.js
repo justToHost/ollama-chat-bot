@@ -10,7 +10,7 @@ export async function callChosenToolData(name, args){
             result.content
                 .filter(item => item.type === 'text')
                 .map(item => item.text)
-                .join('\n')
+          .join('\n')
         );
   }
 

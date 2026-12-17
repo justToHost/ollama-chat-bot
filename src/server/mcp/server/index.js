@@ -2,6 +2,8 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerSysErrorMessages } from '../tools/registerSysErrorMessages.js';
 import { registerGeneralSystemInfo } from '../tools/systemGeneralInfo.js';
+import { registerTasneefCodes } from '../tools/registerTasneefCodes.js';
+import { registerLocationCodes } from '../tools/registerLocationCodes.js';
 
 
 export function createServer(){
@@ -9,7 +11,10 @@ export function createServer(){
 
     // registered tools
     registerSysErrorMessages(server);
-    registerGeneralSystemInfo(server)
+    registerGeneralSystemInfo(server);
+    registerTasneefCodes(server)
+    registerLocationCodes(server)
+
     return server;
 }
 
