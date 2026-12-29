@@ -22,12 +22,15 @@ import { openrouter } from "./openRouterConfig.js";
    // getting the selected tool by ai
    const {choosenToolsMessage} = await useAiWith(aiMessages, tools, true)
 
-   if (!choosenToolsMessage.toolCalls || choosenToolsMessage.toolCalls.length === 0 ) {
+   console.error(!choosenToolsMessage.toolCalls || choosenToolsMessage.toolCalls.length === 0, ' check')
+   if (!choosenToolsMessage.toolCalls || choosenToolsMessage.toolCalls.length === 0) {
+     console.error('this is being hit')
      return choosenToolsMessage.content ?? "";
    }
 
    const {name, toolArgs} =  await orchestrateToolExecution(choosenToolsMessage.toolCalls)
 
+   console.log(name, toolArgs, ' orchestrateToolExecution ')
 //  calling chosen tools by mcp client
 const choosenToolsContentsJson =  await callChosenToolData(name, toolArgs)
 
@@ -88,6 +91,7 @@ return messages
 
 
 async function useAiWith(messages, tools, toolsEnabled){
+
   const model = process.env.OPENROUTER_MODEL
 
 const chatRequest = {
@@ -102,6 +106,6 @@ const chatRequest = {
   }
   const result = await openrouter.chat.send({ chatRequest });
   const choosenToolsMessage = result.choices[0]?.message
-  // return console.error("choosen tools", choosenTools);
+   console.error("choosen tools", choosenToolsMessage, '  message');
   return {choosenToolsMessage}
 }
