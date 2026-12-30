@@ -1,7 +1,8 @@
 import {searchSystemErrorMessages} from '../../utils/searchSystemErrorMessages.js'
 import * as z from 'zod/v4'
 
-export const registerSysErrorMessages = (server)=>{
+export const registerSysErrorMessages = (server) => {
+
 server.registerTool(
     'search_errorMessages',
     {

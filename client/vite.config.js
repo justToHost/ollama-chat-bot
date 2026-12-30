@@ -6,10 +6,11 @@ import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const url = process.env.VITE_API_URL || 'http://localhost:3000'
 
+console.log(__dirname, ' dir name')
 export default defineConfig({
   root: __dirname,  // Absolute path to src/client
   build: {
-    outDir: path.resolve(__dirname, 'client'),
+    outDir: 'client',
     emptyOutDir: true
   },
   server: {
@@ -28,7 +29,7 @@ export default defineConfig({
       //   changeOrigin: true,
       //   secure: false
       // }
-    }   
+    }
   },
   resolve: {
     alias: {

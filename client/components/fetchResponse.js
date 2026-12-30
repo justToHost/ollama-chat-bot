@@ -18,37 +18,37 @@ createMessageLoading()
 const questionData = {question : userQuestion, selectedLang : cl}
 const conversationId = localStorage.getItem('conversationId')
 
-// disabling the submit button to avoid multiple submits    
+// disabling the submit button to avoid multiple submits
   submitHandler.disable()
-  
+
   const response = await handleFetchResponse(conversationId, questionData)
 
   if(response.status === 200 && response.data.success){
-   
+
     submitHandler.enable()
 
     document.querySelector('.thinking').remove()
     const text = response.data.answer
-   
+
 
     // each message is ganna be saved in its actual sent language
     const lang = response.data.lang
-    
+
     // saving the conversation id for tracking the next conversatoin
     const newConv_id = response.data.conversationId
     localStorage.setItem('conversationId', newConv_id)
-    
+
     sendAndDisplayMessage(text,'systemMsg', lang)
-    
-    
+
+
   }
 }
 
 async function handleFetchResponse(conversationId, questionData){
-  
+
 
   try {
-    const response = 
+    const response =
      await axios.post(`${baseUrl}/api/submitQuestion?conversation_id=${conversationId}`, {questionData})
 
      return response
@@ -56,7 +56,7 @@ async function handleFetchResponse(conversationId, questionData){
       const errormsg = error.response.data.error
 
     alert('Server Error : ' + errormsg)
-    console.log(error.response, ' Error fetching the ai response')
+    console.log(errormsg, ' Error fetching the ai response')
   }
 
 }
@@ -79,7 +79,7 @@ function createMessageLoading(){
 
   El.textContent = "thinking..."
   document.querySelector('.chats-area').append(El)
-  
+
 }
 
 

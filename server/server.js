@@ -53,7 +53,6 @@ const io = new Server(server, {
    pingTimeout: 15 * 60 * 1000,
 });
 
-console.log('allowed origins:', allowedOrigins)
 // cors for guarding the rest api connections
 app.use(cors({
   origin: allowedOrigins,
@@ -107,6 +106,7 @@ app.post('/api/submitQuestion', async(req,res)=>{
       // Generate AI response
       const aiResponse = await getAiResult(question, sources.conversation, selectedLang)
 
+      console.log(aiResponse, ' Response!')
       // check if the conversation already exists
       const existingConversation = db.prepare('SELECT id from conversations where id = ?').get(conversation_id)
       if(!existingConversation || existingConversation === undefined){
@@ -125,7 +125,7 @@ app.post('/api/submitQuestion', async(req,res)=>{
       })
 
     } catch (error) {
-
+         console.log(error, 'The server error ')
         return res.status(500).json({
           success : false,
           error : "Failure getting Ai response  : \n " + error.message  + "\n" + error.stack

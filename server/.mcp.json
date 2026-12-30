@@ -3,7 +3,7 @@
 		"tpms_chatbot-mcp": {
 			"type": "stdio",
 			"command": "node",
-			"args": ["src/server/mcp/server/index.js"], 
+			"args": ["server/mcp/server/index.js"],
 			"tools" : "*"
 		}
 	}
