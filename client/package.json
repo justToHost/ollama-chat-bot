@@ -1,0 +1,53 @@
+{
+  "name": "ai",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev:client": "vite --config vite.config.js",
+    "dev:server": "nodemon server.js",
+    "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
+    "build": "vite build --config vite.config.js",
+    "preview": "vite preview --config vite.config.js"
+
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "cors": "^2.8.5",
+    "express": "^5.2.1",
+    "nodemon": "^3.1.11",
+    "vite": "^7.2.2"
+  },
+  "dependencies": {
+    "@asrjs/speech-recognition": "^0.3.0",
+    "@asrjs/speech-recognition-react": "^0.1.0",
+    "@huggingface/inference": "^4.13.3",
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/inspector": "^2.18.0",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@netlify/functions": "^5.1.2",
+    "@openrouter/sdk": "^1.5.139",
+    "@xenova/transformers": "^2.17.2",
+    "axios": "^1.13.2",
+    "better-sqlite3": "^12.5.0",
+    "csv-parser": "^3.2.0",
+    "deepl-node": "^1.24.0",
+    "dotenv": "^17.2.3",
+    "franc": "^6.2.0",
+    "free-translate": "^0.6.1",
+    "https": "^1.0.0",
+    "marked": "^17.0.1",
+    "ollama": "^0.6.3",
+    "openai": "^6.9.1",
+    "pdf-parse": "^2.4.5",
+    "pdf2json": "^4.0.0",
+    "pdfjs-dist": "^5.4.394",
+    "resolve": "^1.22.11",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3",
+    "tesseract.js": "^6.0.1",
+    "tesseract.js-core": "^6.0.0",
+    "xlsx": "^0.18.5",
+    "zod": "^4.6.7"
+  }
+}
