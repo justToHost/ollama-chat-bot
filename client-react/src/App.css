@@ -1,0 +1,31 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  background: #f7f8fa;
+}
+
+.chat-sidebar {
+  min-width: 0;
+  background: #171a22;
+}
+
+.chat-main {
+  min-width: 0;
+  min-height: 100vh;
+  background: #fff;
+}
+
+@media (max-width: 680px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-sidebar {
+    min-height: 58px;
+  }
+
+  .chat-main {
+    min-height: calc(100vh - 58px);
+  }
+}
